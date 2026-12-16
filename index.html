@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chill Hub</title>
+  <!-- Tab icon. To use your own picture, upload it as favicon.png and replace the href below with "favicon.png" -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff66c4'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-weight='bold' font-size='30' text-anchor='middle' fill='white'%3ECH%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
@@ -100,6 +102,23 @@
     :root[data-theme="light"] .theme-toggle .moon { display: none; }
     :root[data-theme="light"] .theme-toggle .sun { display: block; }
 
+    /* ---------- clock (top left) ---------- */
+    .clock {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      padding: 7px 16px 8px;
+      border-radius: 18px;
+      background: var(--tile);
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      line-height: 1.15;
+      text-align: left;
+      z-index: 5;
+    }
+    .clock .time { display: block; font-size: 20px; font-weight: bold; }
+    .clock .date { display: block; font-size: 12.5px; opacity: 0.8; }
+
     /* ---------- main frame ---------- */
     .frame {
       width: 100%;
@@ -115,7 +134,7 @@
     }
 
     .logo {
-      margin: 0 0 clamp(22px, 5vw, 44px);
+      margin: 0 0 clamp(10px, 2vw, 16px);
       font-family: 'Lobster', cursive;
       font-weight: normal;
       font-size: clamp(52px, 11vw, 96px);
@@ -133,6 +152,13 @@
       border-radius: 0.32em;
       box-shadow: 0 4px 20px rgba(255, 102, 196, 0.6);
       text-shadow: none;
+    }
+
+    .greeting {
+      margin: 0 0 clamp(20px, 4vw, 34px);
+      font-size: clamp(18px, 3vw, 24px);
+      color: var(--text);
+      text-shadow: var(--greeting-shadow, none);
     }
 
     /* ---------- search ---------- */
@@ -240,8 +266,14 @@
     </span>
   </button>
 
+  <div class="clock" aria-label="Current time and date">
+    <time class="time" id="clock-time"></time>
+    <span class="date" id="clock-date"></span>
+  </div>
+
   <main class="frame">
     <h1 class="logo" aria-label="Chill Hub"><span>Chill</span><span class="hub">Hub</span></h1>
+    <p class="greeting" id="greeting"></p>
 
     <form class="search" id="search-form" role="search">
       <label class="visually-hidden" for="search-input">Search Chill Hub</label>
@@ -339,6 +371,28 @@
         window.open('https://www.google.com/search?q=' + encodeURIComponent(input.value.trim()), '_blank', 'noopener');
       }
     });
+
+    /* ---------- clock, date and greeting ----------
+       Uses the visitor's own device time. The greeting changes with the hour:
+       edit the words below if you want different ones. */
+    function greetingFor(hour) {
+      if (hour >= 5 && hour < 12) return 'Good morning';
+      if (hour >= 12 && hour < 17) return 'Good afternoon';
+      if (hour >= 17 && hour < 21) return 'Good evening';
+      return 'Hey, night owl';
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock-time').textContent =
+        now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      document.getElementById('clock-date').textContent =
+        now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+      document.getElementById('greeting').textContent = greetingFor(now.getHours());
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
 
     /* ---------- dark / light mode ---------- */
     const root = document.documentElement;
