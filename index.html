@@ -101,6 +101,16 @@
     :root[data-theme="light"] .theme-toggle .moon { display: none; }
     :root[data-theme="light"] .theme-toggle .sun { display: block; }
 
+    /* ---------- falling petals ---------- */
+    #petals {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
     /* ---------- clock (top left) ---------- */
     .clock {
       position: fixed;
@@ -265,6 +275,9 @@
     </span>
   </button>
 
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+
   <div class="clock" aria-label="Current time and date">
     <time class="time" id="clock-time"></time>
     <span class="date" id="clock-date"></span>
@@ -392,6 +405,96 @@
 
     updateClock();
     setInterval(updateClock, 1000);
+
+    /* ---------- falling petals ----------
+       Drawn on one canvas so it stays light on a Chromebook.
+       To change how many fall, edit the number 45000 below (bigger = fewer). */
+    const petalCanvas = document.getElementById('petals');
+    const petalCtx = petalCanvas.getContext('2d');
+    const PETAL_COLORS = ['#ffc2dd', '#ff9ccb', '#ffffff', '#ff7eb8'];
+    let petals = [];
+    let petalsOn = false;
+    let petalFrame = 0;
+    let petalLast = 0;
+
+    function sizePetalCanvas() {
+      petalCanvas.width = window.innerWidth;
+      petalCanvas.height = window.innerHeight;
+    }
+
+    function makePetal(spreadAcrossScreen) {
+      return {
+        baseX: Math.random() * window.innerWidth,
+        y: spreadAcrossScreen ? Math.random() * window.innerHeight : -20,
+        size: 6 + Math.random() * 8,
+        speed: 30 + Math.random() * 50,
+        sway: 20 + Math.random() * 30,
+        swaySpeed: 0.6 + Math.random() * 1.2,
+        phase: Math.random() * 6.28,
+        rot: Math.random() * 6.28,
+        rotSpeed: (Math.random() - 0.5) * 2,
+        flip: Math.random() * 6.28,
+        color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+        alpha: 0.55 + Math.random() * 0.35
+      };
+    }
+
+    function buildPetals() {
+      const count = Math.max(14, Math.min(40, Math.round(window.innerWidth * window.innerHeight / 45000)));
+      petals = [];
+      for (let i = 0; i < count; i++) petals.push(makePetal(true));
+    }
+
+    function drawPetal(p) {
+      const s = p.size;
+      petalCtx.save();
+      petalCtx.translate(p.baseX + Math.sin(p.phase) * p.sway, p.y);
+      petalCtx.rotate(p.rot);
+      petalCtx.scale(0.35 + 0.65 * Math.abs(Math.cos(p.flip)), 1);
+      petalCtx.globalAlpha = p.alpha;
+      petalCtx.fillStyle = p.color;
+      petalCtx.beginPath();
+      petalCtx.moveTo(0, -s);
+      petalCtx.bezierCurveTo(s * 0.9, -s * 0.5, s * 0.7, s * 0.7, 0, s);
+      petalCtx.bezierCurveTo(-s * 0.7, s * 0.7, -s * 0.9, -s * 0.5, 0, -s);
+      petalCtx.fill();
+      petalCtx.restore();
+    }
+
+    function petalLoop(t) {
+      const dt = Math.min((t - (petalLast || t)) / 1000, 0.05);
+      petalLast = t;
+      petalCtx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        p.y += p.speed * dt;
+        p.phase += p.swaySpeed * dt;
+        p.rot += p.rotSpeed * dt;
+        p.flip += p.swaySpeed * 1.5 * dt;
+        if (p.y > window.innerHeight + 20) petals[i] = makePetal(false);
+        else drawPetal(p);
+      }
+      petalFrame = requestAnimationFrame(petalLoop);
+    }
+
+    function setPetals(on) {
+      petalsOn = on;
+      cancelAnimationFrame(petalFrame);
+      petalCtx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+      if (on) {
+        sizePetalCanvas();
+        buildPetals();
+        petalLast = 0;
+        petalFrame = requestAnimationFrame(petalLoop);
+      }
+    }
+
+    window.addEventListener('resize', function () {
+      if (petalsOn) { sizePetalCanvas(); buildPetals(); }
+    });
+
+    /* Petals fall all the time, except for people whose device is set to reduce motion. */
+    setPetals(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     /* ---------- dark / light mode ---------- */
     const root = document.documentElement;
