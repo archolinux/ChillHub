@@ -11,7 +11,7 @@
     :root {
       --pink: #ff66c4;
       --pink-soft: #ffa6dc;
-      --overlay-light: linear-gradient(rgba(255, 238, 247, 0.4), rgba(255, 225, 240, 0.55));
+      --overlay-light: linear-gradient(transparent, transparent);
       --overlay-dark: linear-gradient(rgba(20, 10, 26, 0.35), rgba(20, 10, 26, 0.5));
       --frame-fill: rgba(20, 10, 26, 0.38);
       --text: #ffffff;
@@ -22,7 +22,7 @@
       --logo-glow: 0 0 14px rgba(255, 102, 196, 0.85), 2px 3px 6px rgba(0, 0, 0, 0.5);
     }
     :root[data-theme="light"] {
-      --frame-fill: rgba(255, 255, 255, 0.5);
+      --frame-fill: rgba(255, 240, 248, 0.34);
       --text: #3b1030;
       --tile: rgba(255, 255, 255, 0.92);
       --input-bg: rgba(255, 255, 255, 0.92);
@@ -61,20 +61,7 @@
       background-image: var(--overlay-light), url('bg-light.gif'), linear-gradient(135deg, #ffd9ef, #ffa6dc);
     }
     .wallpaper.dark {
-      background-image: linear-gradient(135deg, #3a1740, #6b2a5c 55%, #2a1330);
-    }
-    .wallpaper.dark video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .wallpaper.dark::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--overlay-dark);
+      background-image: var(--overlay-dark), url('bg-dark.gif'), linear-gradient(135deg, #3a1740, #6b2a5c 55%, #2a1330);
     }
     :root[data-theme="light"] .wallpaper.light { opacity: 1; }
     :root[data-theme="dark"] .wallpaper.dark { opacity: 1; }
@@ -257,11 +244,7 @@
 <body>
 
   <div class="wallpaper light" aria-hidden="true"></div>
-  <div class="wallpaper dark" aria-hidden="true">
-    <video id="dark-video" muted loop playsinline preload="auto" poster="bg-dark-poster.jpg">
-      <source src="bg-dark.gif" type="image/gif">
-    </video>
-  </div>
+  <div class="wallpaper dark" aria-hidden="true"></div>
 
   <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between dark and light mode">
     <span class="knob">
@@ -376,24 +359,9 @@
 
     /* The page always opens in light mode. */
 
-    /* The dark wallpaper is a short looping video (about 3 MB instead of
-       a 23 MB GIF). It only plays while dark mode is showing. */
-    const darkVideo = document.getElementById('dark-video');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function syncWallpaperVideo(theme) {
-      if (theme === 'dark' && !reduceMotion) {
-        const p = darkVideo.play();
-        if (p && p.catch) p.catch(function () { /* autoplay blocked, poster stays */ });
-      } else {
-        darkVideo.pause();
-      }
-    }
-
     document.getElementById('theme-toggle').addEventListener('click', function () {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      syncWallpaperVideo(next);
     });
   </script>
 </body>
