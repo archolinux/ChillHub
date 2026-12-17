@@ -694,6 +694,81 @@
   </script>
 
   <script type="module">
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const approvalConfig = {
+    apiKey: "AIzaSyBJSuKjVLN7yGOaX0vtTWEUYrJ-kHFKNrU",
+    authDomain: "sign-16182.firebaseapp.com",
+    projectId: "sign-16182",
+    storageBucket: "sign-16182.firebasestorage.app",
+    messagingSenderId: "707945943358",
+    appId: "1:707945943358:web:daae15ef9bb55a0c4fdc6f",
+    measurementId: "G-S92F0ZXSC7"
+  };
+
+  const approvalApp = initializeApp(approvalConfig, "approvalApp");
+  const auth = getAuth(approvalApp);
+  const db = getFirestore(approvalApp);
+  const provider = new GoogleAuthProvider();
+
+  const gate = document.getElementById("auth-gate");
+  const message = document.getElementById("auth-message");
+  const loginButton = document.getElementById("google-login");
+  const logoutButton = document.getElementById("google-logout");
+
+  loginButton.addEventListener("click", async () => {
+    message.textContent = "Signing in...";
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      message.textContent = "Sign-in failed: " + error.message;
+    }
+  });
+
+  logoutButton.addEventListener("click", () => signOut(auth));
+
+  onAuthStateChanged(auth, async (user) => {
+    gate.style.display = "grid";
+
+    if (!user) {
+      message.textContent = "Sign in with an approved Google account to continue.";
+      loginButton.hidden = false;
+      logoutButton.hidden = true;
+      return;
+    }
+
+    loginButton.hidden = true;
+    message.textContent = "Checking approval...";
+
+    try {
+      const userDoc = await getDoc(doc(db, "approvedUsers", user.email));
+
+      if (userDoc.exists() && userDoc.data().approved === true) {
+        gate.style.display = "none";
+      } else {
+        await signOut(auth);
+        message.textContent = "Your email is not approved to access ChillHub.";
+        loginButton.hidden = false;
+      }
+    } catch (error) {
+      message.textContent = "Approval check failed: " + error.message;
+      loginButton.hidden = false;
+    }
+  });
+</script>
     import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
