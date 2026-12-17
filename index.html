@@ -282,6 +282,33 @@
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
     }
+
+    /* ---------- chat window ---------- */
+    .cc-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(20, 10, 26, 0.5); }
+    .cc-overlay[hidden] { display: none; }
+    .cc-panel { width: 100%; max-width: 640px; height: min(640px, 100%); display: flex; flex-direction: column; overflow: hidden; border: 6px solid var(--pink-soft); border-radius: 36px; background: var(--tile); color: var(--text); box-shadow: 0 0 40px rgba(255, 102, 196, 0.45); }
+    .cc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 8px; }
+    .cc-head strong { font-family: 'Lobster', cursive; font-weight: normal; font-size: 28px; }
+    .cc-head span { margin-left: auto; font-size: 13px; opacity: 0.75; }
+    .cc-head button, .cc-tabs button { border: 0; font: inherit; cursor: pointer; }
+    .cc-head .cc-x { width: 34px; height: 34px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 16px; }
+    .cc-head .cc-nickbtn { background: none; color: var(--pink); font-size: 13px; font-weight: bold; padding: 0; }
+    .cc-tabs { display: flex; gap: 6px; padding: 0 14px 8px; overflow-x: auto; }
+    .cc-tabs button { flex: none; padding: 6px 14px; border-radius: 16px; background: rgba(255, 102, 196, 0.18); color: var(--text); font-size: 14px; }
+    .cc-tabs button.on { background: var(--pink); color: #fff; font-weight: bold; }
+    .cc-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px; border-top: 2px solid var(--pink-soft); border-bottom: 2px solid var(--pink-soft); }
+    .cc-m { max-width: 85%; padding: 7px 13px; border-radius: 16px; background: rgba(255, 166, 220, 0.28); align-self: flex-start; overflow-wrap: anywhere; }
+    .cc-m.mine { align-self: flex-end; background: var(--pink); color: #fff; }
+    .cc-m b { font-size: 12px; margin-right: 6px; }
+    .cc-m time { font-size: 11px; opacity: 0.7; }
+    .cc-m p { margin: 1px 0 0; font-size: 15px; line-height: 1.35; }
+    .cc-hint { margin: auto; text-align: center; opacity: 0.7; }
+    .cc-form { display: flex; gap: 8px; padding: 10px 14px 14px; }
+    .cc-form[hidden] { display: none; }
+    .cc-form input { flex: 1; min-width: 0; height: 44px; border: 2px solid transparent; border-radius: 24px; background: var(--input-bg); color: var(--input-text); font: inherit; font-size: 16px; padding: 0 18px; outline: none; }
+    .cc-form input:focus-visible { border-color: var(--pink-soft); box-shadow: 0 0 0 4px rgba(255, 166, 220, 0.3); }
+    .cc-form button { border: 0; border-radius: 24px; background: var(--pink); color: #fff; font: inherit; font-weight: bold; padding: 0 20px; cursor: pointer; }
+    .cc-form button:disabled { opacity: 0.5; cursor: default; }
   </style>
 </head>
 <body>
@@ -321,6 +348,16 @@
 
   </main>
 
+  <div class="cc-overlay" id="cc-overlay" hidden>
+    <section class="cc-panel" role="dialog" aria-label="Chill Chat">
+      <header class="cc-head"><strong>Chill Chat</strong><span id="cc-me"></span><button class="cc-x" id="cc-close" type="button" aria-label="Close chat">✕</button></header>
+      <div class="cc-tabs" id="cc-tabs"></div>
+      <div class="cc-msgs" id="cc-msgs"></div>
+      <form class="cc-form" id="cc-nickform" hidden><input id="cc-nick" maxlength="20" placeholder="Pick a nickname to chat" autocomplete="off" aria-label="Nickname"><button type="submit">Join</button></form>
+      <form class="cc-form" id="cc-send"><input id="cc-text" maxlength="500" placeholder="Say something nice…" autocomplete="off" aria-label="Message"><button id="cc-go" type="submit" disabled>Send</button></form>
+    </section>
+  </div>
+
   <script>
     /* =========================================================
        YOUR SHORTCUTS
@@ -330,7 +367,7 @@
        external: true opens in a new tab.
        ========================================================= */
     const SHORTCUTS = [
-      { name: 'Discord',       url: 'https://discord.com',            external: true,  icon: 'discord',   keywords: 'chat server community mafiso' },
+      { name: 'Chat',          url: 'chat.html',                         external: false, icon: 'chat',      keywords: 'chat server community discord talk friends mafiso' },
       { name: 'Geometry Dash', url: 'geo.html',                       external: false, icon: 'geodash',   keywords: 'geo game geometry dash' },
       { name: 'Instagram',     url: 'https://www.instagram.com',      external: true,  icon: 'instagram', keywords: 'insta ig photos' },
       { name: 'YouTube',       url: 'https://www.youtube.com',        external: true,  icon: 'youtube',   keywords: 'yt videos' },
@@ -341,6 +378,7 @@
     /* Icons are drawn as simple SVGs. To use your own image
        instead, replace an icon with:  icon: 'img:my-icon.png'  */
     const ICONS = {
+      chat: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8h28a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5H21l-9 7v-7h-2a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5z" fill="#ff66c4"/><circle cx="16" cy="21" r="2.6" fill="#fff"/><circle cx="24" cy="21" r="2.6" fill="#fff"/><circle cx="32" cy="21" r="2.6" fill="#fff"/></svg>',
       discord: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 14c4-3 9-4 15-4s11 1 15 4c3 6 4 13 3 21-4 3-8 4-11 4l-2-4c-3 1-6 1-10 0l-2 4c-3 0-7-1-11-4-1-8 0-15 3-21z" fill="#5865F2"/><ellipse cx="18" cy="26" rx="3.4" ry="4" fill="#fff"/><ellipse cx="30" cy="26" rx="3.4" ry="4" fill="#fff"/></svg>',
       geodash: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="4" fill="#f5d51b" stroke="#111" stroke-width="3"/><rect x="12" y="12" width="24" height="24" rx="2" fill="#35d6e6" stroke="#111" stroke-width="2"/><rect x="16" y="17" width="6" height="6" fill="#111"/><rect x="26" y="17" width="6" height="6" fill="#111"/><rect x="16" y="28" width="16" height="4" fill="#111"/></svg>',
       instagram: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="5" y="5" width="38" height="38" rx="11" fill="url(#ig)"/><rect x="12" y="12" width="24" height="24" rx="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="31.5" cy="16.5" r="1.8" fill="#fff"/></svg>',
@@ -358,6 +396,7 @@
       a.href = s.url;
       a.setAttribute('aria-label', s.name);
       if (s.external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      if (s.url === '#chat') a.addEventListener('click', function (e) { e.preventDefault(); window.dispatchEvent(new Event('openchat')); });
 
       if (s.icon.indexOf('img:') === 0) {
         const img = document.createElement('img');
@@ -401,7 +440,8 @@
       if (!q) return;
       const hit = SHORTCUTS.find(function (s) { return matches(s, q); });
       if (hit) {
-        if (hit.external) window.open(hit.url, '_blank', 'noopener');
+        if (hit.url === '#chat') window.dispatchEvent(new Event('openchat'));
+        else if (hit.external) window.open(hit.url, '_blank', 'noopener');
         else window.location.href = hit.url;
       } else {
         window.open('https://www.google.com/search?q=' + encodeURIComponent(input.value.trim()), '_blank', 'noopener');
@@ -590,6 +630,95 @@
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
     });
+  </script>
+
+  <script type="module">
+    import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCvBcPNBcW6JYVQ_kFEszo9L5NWZj-XYqk",
+      authDomain: "chillhub-65c79.firebaseapp.com",
+      projectId: "chillhub-65c79",
+      storageBucket: "chillhub-65c79.firebasestorage.app",
+      messagingSenderId: "925235765068",
+      appId: "1:925235765068:web:dd87ea4d9e5895498af9e9"
+    };
+
+    const CHANNELS = ['general', 'gaming', 'homework', 'memes', 'music'];
+    let current = 'general', nick = '', db = null, unsub = null, lastSend = 0, lastMsgs = [], started = false;
+    const $ = function (id) { return document.getElementById(id); };
+    try { nick = localStorage.getItem('chillchat-nick') || ''; } catch (e) {}
+    try { db = getFirestore(initializeApp(FIREBASE_CONFIG)); } catch (e) { db = null; }
+
+    function note(t) { const b = $('cc-msgs'); b.textContent = ''; const p = document.createElement('p'); p.className = 'cc-hint'; p.textContent = t; b.appendChild(p); }
+
+    function showMe() {
+      const me = $('cc-me'); me.textContent = '';
+      $('cc-nickform').hidden = !!nick; $('cc-send').hidden = !nick;
+      if (!nick) return;
+      me.append(nick + ' · ');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cc-nickbtn'; b.textContent = 'change';
+      b.onclick = function () { nick = ''; showMe(); $('cc-nick').focus(); };
+      me.appendChild(b);
+    }
+
+    function render(msgs) {
+      lastMsgs = msgs; const box = $('cc-msgs');
+      const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      box.textContent = '';
+      if (!msgs.length) { note('No messages yet. Say hi!'); return; }
+      msgs.forEach(function (m) {
+        const el = document.createElement('div'); el.className = 'cc-m' + (m.name === nick ? ' mine' : '');
+        const b = document.createElement('b'); b.textContent = m.name || 'Someone';
+        const t = document.createElement('time'); t.textContent = new Date(m.ts || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const p = document.createElement('p'); p.textContent = m.text || '';
+        el.append(b, t, p); box.appendChild(el);
+      });
+      if (stick) box.scrollTop = box.scrollHeight;
+    }
+
+    function openChannel(c) {
+      current = c;
+      document.querySelectorAll('#cc-tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); });
+      if (unsub) { unsub(); unsub = null; }
+      if (!db) { note('Chat isn’t connected right now.'); return; }
+      note('Loading messages…');
+      const q = query(collection(db, 'channels', c, 'messages'), orderBy('ts', 'desc'), limit(100));
+      unsub = onSnapshot(q, function (s) { render(s.docs.map(function (d) { return d.data(); }).reverse()); $('cc-msgs').scrollTop = $('cc-msgs').scrollHeight; },
+        function (e) { note('Couldn’t load messages (' + (e.code || 'error') + ').'); });
+    }
+
+    CHANNELS.forEach(function (c) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.textContent = '# ' + c;
+      b.onclick = function () { openChannel(c); }; $('cc-tabs').appendChild(b);
+    });
+
+    function openChat() {
+      $('cc-overlay').hidden = false; showMe();
+      if (!started) { started = true; openChannel(current); } else if (!unsub) openChannel(current);
+      setTimeout(function () { (nick ? $('cc-text') : $('cc-nick')).focus(); }, 50);
+    }
+    function closeChat() { $('cc-overlay').hidden = true; if (unsub) { unsub(); unsub = null; } }
+
+    window.addEventListener('openchat', openChat);
+    $('cc-close').onclick = closeChat;
+    $('cc-overlay').addEventListener('click', function (e) { if (e.target === $('cc-overlay')) closeChat(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cc-overlay').hidden) closeChat(); });
+
+    $('cc-nickform').onsubmit = function (e) {
+      e.preventDefault(); const v = $('cc-nick').value.trim(); if (!v) return;
+      nick = v; try { localStorage.setItem('chillchat-nick', nick); } catch (x) {}
+      showMe(); render(lastMsgs); $('cc-text').focus();
+    };
+    $('cc-text').oninput = function () { $('cc-go').disabled = !$('cc-text').value.trim(); };
+    $('cc-send').onsubmit = async function (e) {
+      e.preventDefault(); const v = $('cc-text').value.trim().slice(0, 500);
+      if (!v || !db || !nick || Date.now() - lastSend < 1500) return;
+      lastSend = Date.now(); $('cc-text').value = ''; $('cc-go').disabled = true;
+      try { await addDoc(collection(db, 'channels', current, 'messages'), { name: nick.slice(0, 20), text: v, ts: Date.now() }); }
+      catch (err) { $('cc-text').value = v; $('cc-go').disabled = false; }
+    };
   </script>
 </body>
 </html>
