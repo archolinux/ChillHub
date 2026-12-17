@@ -286,17 +286,27 @@
     /* ---------- chat window ---------- */
     .cc-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(20, 10, 26, 0.5); }
     .cc-overlay[hidden] { display: none; }
-    .cc-panel { width: 100%; max-width: 640px; height: min(640px, 100%); display: flex; flex-direction: column; overflow: hidden; border: 6px solid var(--pink-soft); border-radius: 36px; background: var(--tile); color: var(--text); box-shadow: 0 0 40px rgba(255, 102, 196, 0.45); }
+    .cc-panel { width: 100%; max-width: 880px; height: min(680px, 100%); display: flex; flex-direction: column; overflow: hidden; border: 6px solid var(--pink-soft); border-radius: 36px; background: var(--tile); color: var(--text); box-shadow: 0 0 40px rgba(255, 102, 196, 0.45); }
     .cc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 8px; }
     .cc-head strong { font-family: 'Lobster', cursive; font-weight: normal; font-size: 28px; }
     .cc-head span { margin-left: auto; font-size: 13px; opacity: 0.75; }
     .cc-head button, .cc-tabs button { border: 0; font: inherit; cursor: pointer; }
     .cc-head .cc-x { width: 34px; height: 34px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 16px; }
     .cc-head .cc-nickbtn { background: none; color: var(--pink); font-size: 13px; font-weight: bold; padding: 0; }
-    .cc-tabs { display: flex; gap: 6px; padding: 0 14px 8px; overflow-x: auto; }
-    .cc-tabs button { flex: none; padding: 6px 14px; border-radius: 16px; background: rgba(255, 102, 196, 0.18); color: var(--text); font-size: 14px; }
+    .cc-body { flex: 1; min-height: 0; display: flex; border-top: 2px solid var(--pink-soft); }
+    .cc-tabs { width: 210px; flex: none; display: flex; flex-direction: column; gap: 3px; padding: 10px; overflow-y: auto; border-right: 2px solid var(--pink-soft); }
+    .cc-tabs button { border: 0; font: inherit; cursor: pointer; text-align: left; padding: 7px 12px; border-radius: 14px; background: none; color: var(--text); font-size: 15px; white-space: nowrap; }
+    .cc-tabs button:hover { background: rgba(255, 102, 196, 0.18); }
     .cc-tabs button.on { background: var(--pink); color: #fff; font-weight: bold; }
-    .cc-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px; border-top: 2px solid var(--pink-soft); border-bottom: 2px solid var(--pink-soft); }
+    .cc-tabs .cc-cat { margin: 10px 0 2px 12px; font-size: 12px; font-weight: bold; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .cc-chname { padding: 10px 16px; font-weight: bold; border-bottom: 2px solid var(--pink-soft); }
+    @media (max-width: 600px) {
+      .cc-body { flex-direction: column; }
+      .cc-tabs { width: auto; flex-direction: row; align-items: center; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 2px solid var(--pink-soft); }
+      .cc-tabs .cc-cat { display: none; }
+    }
+    .cc-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px; border-bottom: 2px solid var(--pink-soft); }
     .cc-m { max-width: 85%; padding: 7px 13px; border-radius: 16px; background: rgba(255, 166, 220, 0.28); align-self: flex-start; overflow-wrap: anywhere; }
     .cc-m.mine { align-self: flex-end; background: var(--pink); color: #fff; }
     .cc-m b { font-size: 12px; margin-right: 6px; }
@@ -351,10 +361,15 @@
   <div class="cc-overlay" id="cc-overlay" hidden>
     <section class="cc-panel" role="dialog" aria-label="The MAFIOSO">
       <header class="cc-head"><strong>The MAFIOSO</strong><span id="cc-me"></span><button class="cc-x" id="cc-close" type="button" aria-label="Close chat">✕</button></header>
-      <div class="cc-tabs" id="cc-tabs"></div>
-      <div class="cc-msgs" id="cc-msgs"></div>
-      <form class="cc-form" id="cc-nickform" hidden><input id="cc-nick" maxlength="20" placeholder="Pick a nickname to chat" autocomplete="off" aria-label="Nickname"><button type="submit">Join</button></form>
-      <form class="cc-form" id="cc-send"><input id="cc-text" maxlength="500" placeholder="Say something nice…" autocomplete="off" aria-label="Message"><button id="cc-go" type="submit" disabled>Send</button></form>
+      <div class="cc-body">
+        <nav class="cc-tabs" id="cc-tabs" aria-label="Channels"></nav>
+        <div class="cc-main">
+          <div class="cc-chname" id="cc-chname"></div>
+          <div class="cc-msgs" id="cc-msgs"></div>
+          <form class="cc-form" id="cc-nickform" hidden><input id="cc-nick" maxlength="20" placeholder="Pick a nickname to chat" autocomplete="off" aria-label="Nickname"><button type="submit">Join</button></form>
+          <form class="cc-form" id="cc-send"><input id="cc-text" maxlength="500" placeholder="Say something nice…" autocomplete="off" aria-label="Message"><button id="cc-go" type="submit" disabled>Send</button></form>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -367,7 +382,7 @@
        external: true opens in a new tab.
        ========================================================= */
     const SHORTCUTS = [
-      { name: 'Chat',          url: '#chat',                         external: false, icon: 'chat',      keywords: 'chat server community discord talk friends mafiso' },
+      { name: 'The MAFIOSO', url: '#chat',                         external: false, icon: 'chat',      keywords: 'chat server community discord talk friends mafiso mafioso' },
       { name: 'Geometry Dash', url: 'geo.html',                       external: false, icon: 'geodash',   keywords: 'geo game geometry dash' },
       { name: 'Opium',         url: 'https://s3.amazonaws.com/opiumbest/study', external: true,  icon: 'opium',     keywords: 'opium study' }
     ];
@@ -639,8 +654,22 @@
       appId: "1:925235765068:web:dd87ea4d9e5895498af9e9"
     };
 
-    const CHANNELS = ['general', 'gaming', 'homework', 'memes', 'music'];
-    let current = 'general', nick = '', db = null, unsub = null, lastSend = 0, lastMsgs = [], started = false;
+    const CHANNELS = [
+      { id: 'rules', label: '# rules' },
+      { cat: 'Important ❗' },
+      { id: 'announcements', label: '# announcements' },
+      { id: 'quote-of-the-day', label: '📢 quote-of-the-day' },
+      { id: 'rules-for-mafioso', label: '# rules-for-mafioso' },
+      { id: 'sneakpeaks', label: '📢 sneakpeaks 🤫' },
+      { id: 'updates', label: '📢 updates' },
+      { id: 'hall-of-shame', label: '# hall-of-shame' },
+      { id: 'warnings', label: '📢 warnings ⚠️' },
+      { id: 'roles', label: '# roles' },
+      { id: 'hall-of-fame', label: '# hall-of-fame' },
+      { id: 'meeting', label: '# meeting' },
+      { id: 'giveaways', label: '# giveaways 🎉' }
+    ];
+    let current = 'announcements', nick = '', db = null, unsub = null, lastSend = 0, lastMsgs = [], started = false;
     const $ = function (id) { return document.getElementById(id); };
     try { nick = localStorage.getItem('chillchat-nick') || ''; } catch (e) {}
     try { db = getFirestore(initializeApp(FIREBASE_CONFIG)); } catch (e) { db = null; }
@@ -674,7 +703,7 @@
 
     function openChannel(c) {
       current = c;
-      document.querySelectorAll('#cc-tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); });
+      document.querySelectorAll('#cc-tabs button').forEach(function (b) { const on = b.dataset.c === c; b.classList.toggle('on', on); if (on) $('cc-chname').textContent = b.dataset.label; });
       if (unsub) { unsub(); unsub = null; }
       if (!db) { note('Chat isn’t connected right now.'); return; }
       note('Loading messages…');
@@ -684,8 +713,9 @@
     }
 
     CHANNELS.forEach(function (c) {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.textContent = '# ' + c;
-      b.onclick = function () { openChannel(c); }; $('cc-tabs').appendChild(b);
+      if (c.cat) { const s = document.createElement('div'); s.className = 'cc-cat'; s.textContent = c.cat; $('cc-tabs').appendChild(s); return; }
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c.id; b.dataset.label = c.label; b.textContent = c.label;
+      b.onclick = function () { openChannel(c.id); }; $('cc-tabs').appendChild(b);
     });
 
     function openChat() {
