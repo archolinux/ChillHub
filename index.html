@@ -319,6 +319,51 @@
     .cc-form input:focus-visible { border-color: var(--pink-soft); box-shadow: 0 0 0 4px rgba(255, 166, 220, 0.3); }
     .cc-form button { border: 0; border-radius: 24px; background: var(--pink); color: #fff; font: inherit; font-weight: bold; padding: 0 20px; cursor: pointer; }
     .cc-form button:disabled { opacity: 0.5; cursor: default; }
+    /* Google login gate */
+#auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #3a1740, #ff66c4);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 40px 28px;
+  border: 5px solid #ffa6dc;
+  border-radius: 30px;
+  background: white;
+  color: #3b1030;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+
+.auth-card h1 {
+  font-family: 'Lobster', cursive;
+  font-size: 48px;
+  margin: 0 0 12px;
+}
+
+.auth-card p {
+  line-height: 1.5;
+}
+
+.auth-card button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 25px;
+  background: #ff66c4;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
   </style>
 </head>
 <body>
